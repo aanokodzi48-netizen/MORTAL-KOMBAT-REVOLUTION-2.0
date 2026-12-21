@@ -21,6 +21,9 @@ jobs:
           base64 --decode res/menu_bg.png.b64 > res/menu_bg.png
           file res/menu_bg.png
 
+      - name: Allow the container build user to write to the workspace
+        run: chmod -R a+rwX "$GITHUB_WORKSPACE"
+
       - name: Build ROM with SGDK
         run: |
           docker run --rm \
