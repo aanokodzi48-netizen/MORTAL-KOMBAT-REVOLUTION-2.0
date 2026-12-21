@@ -1,0 +1,6 @@
+out/
+*.bin
+*.gen
+*.md
+!README.md
+res/menu_bg.png
