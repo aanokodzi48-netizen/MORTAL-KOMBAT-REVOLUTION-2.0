@@ -1,0 +1,52 @@
+name: Build Mega Drive ROM
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Restore indexed background
+        run: |
+          base64 --decode res/menu_bg.png.b64 > res/menu_bg.png
+          file res/menu_bg.png
+
+      - name: Build ROM with SGDK
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/m68k" \
+            -w /m68k \
+            ghcr.io/rhargreaves/docker-sgdk:v2.00
+
+      - name: Verify Mega Drive ROM
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          rom_path = Path("out/rom.bin")
+          if not rom_path.is_file():
+              raise SystemExit("Build did not create out/rom.bin")
+          rom = rom_path.read_bytes()
+          if len(rom) < 0x200:
+              raise SystemExit(f"ROM is too small: {len(rom)} bytes")
+          if rom[0x100:0x104] != b"SEGA":
+              raise SystemExit("Mega Drive header signature SEGA is missing")
+          print(f"ROM verified: {len(rom)} bytes")
+          PY
+
+      - name: Upload ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: mortal-kombat-revolution-demo-0.1
+          path: out/rom.bin
+          if-no-files-found: error
+          retention-days: 14
