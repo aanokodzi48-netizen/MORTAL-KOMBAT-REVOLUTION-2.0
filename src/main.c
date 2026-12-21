@@ -9,10 +9,10 @@
  * Only the gold selection chevron is drawn dynamically.
  */
 
-#define START_CURSOR_X       17
+#define START_CURSOR_X       16
 #define START_CURSOR_Y       20
 #define SETTINGS_CURSOR_X    14
-#define SETTINGS_CURSOR_Y    22
+#define SETTINGS_CURSOR_Y    24
 
 #define MENU_START           0
 #define MENU_SETTINGS        1
